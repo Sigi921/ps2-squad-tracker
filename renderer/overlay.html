@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: transparent; overflow: hidden; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; padding: 10px; }
+  #notifications { display: flex; flex-direction: column; gap: 8px; }
+  body.bottom #notifications { flex-direction: column-reverse; height: calc(100vh - 20px); }
+  .notif {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(10, 10, 20, 0.88);
+    border-left: 4px solid #cc3333; border-radius: 4px;
+    padding: 10px 14px; width: 400px;
+    animation: slideIn .25s ease-out forwards;
+  }
+  .notif.fadeout { animation: fadeOut .5s ease-in forwards; }
+  .icon { font-size: 22px; flex-shrink: 0; }
+  .content { flex: 1; min-width: 0; }
+  .title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .name { font-size: 18px; font-weight: 700; color: #fff; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 2px; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px; letter-spacing: .5px; align-self: flex-start;
+    background: rgba(255,140,0,.25); color: #ffaa33; border: 1px solid rgba(255,140,0,.4); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOut { from { opacity: 1; max-height: 90px; } to { opacity: 0; max-height: 0; padding: 0; margin: 0; } }
+</style>
+</head>
+<body>
+<div id="notifications"></div>
+<script src="sounds.js"></script>
+<script>
+const container = document.getElementById('notifications');
+const active = new Map();
+
+const CLASS_INFO = {
+  medic:        { label: 'Medic gefallen',         icon: '🚑', color: '#e04646' },
+  heavy:        { label: 'Heavy Assault gefallen', icon: '🔫', color: '#e07a1f' },
+  engineer:     { label: 'Ingenieur gefallen',     icon: '🔧', color: '#d8b520' },
+  infiltrator:  { label: 'Infiltrator gefallen',   icon: '🕵️', color: '#8a5cf0' },
+  lightassault: { label: 'Light Assault gefallen', icon: '🪂', color: '#1f9bd0' },
+  max:          { label: 'MAX gefallen',           icon: '🤖', color: '#e0287a' },
+  unknown:      { label: 'Gefallen',               icon: '💥', color: '#cc3333' },
+};
+
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function fmt(ts) { return new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+
+function removeToast(id, instant) {
+  const el = active.get(id);
+  if (!el) return;
+  active.delete(id);
+  if (instant) return el.remove();
+  el.classList.add('fadeout');
+  el.addEventListener('animationend', () => el.remove(), { once: true });
+  setTimeout(() => el.remove(), 800);
+}
+
+function showDeath(d) {
+  if (active.has(d.characterId)) removeToast(d.characterId, true);
+  const info = CLASS_INFO[d.className] || CLASS_INFO.unknown;
+  const color = d.isHeadshot ? '#ff8800' : info.color;
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.style.borderLeftColor = color;
+  el.innerHTML =
+    '<div class="icon">' + (d.isHeadshot ? '💀' : info.icon) + '</div>' +
+    '<div class="content"><div class="title" style="color:' + color + '">' + info.label + '</div>' +
+    '<div class="name">' + esc(d.name) + '</div><div class="sub">' + fmt(d.timestamp) + '</div></div>' +
+    (d.isHeadshot ? '<div class="badge">HEADSHOT</div>' : '');
+  container.appendChild(el);
+  active.set(d.characterId, el);
+}
+
+// ---- Sound: im Overlay-Fenster per IPC, in der OBS-Browserquelle per HTTP
+const getBytes = id => (window.api && window.api.invoke
+  ? window.api.invoke('sound:data', id).then(u => u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength))
+  : fetch('/sound/' + encodeURIComponent(id)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }));
+const engine = window.Sounds ? window.Sounds.createEngine({ getBytes }) : null;
+const stopOnAlive = new Map();   // characterId -> soll bei „lebt wieder“ abbrechen?
+
+function playFor(m) {
+  if (!engine || !m.sound) return;
+  stopOnAlive.set(m.characterId, m.sound.stopOnAlive);
+  engine.play(m.characterId, m.sound).catch(e => console.warn('Sound fehlgeschlagen:', e && e.message));
+}
+
+function handle(m) {
+  if (m.type === 'corner') document.body.classList.toggle('bottom', String(m.corner).startsWith('b'));
+  else if (m.type === 'death') { showDeath(m); playFor(m); }
+  else if (m.type === 'alive') {
+    removeToast(m.characterId);
+    if (engine && stopOnAlive.get(m.characterId)) engine.stop(m.characterId, 0.15);
+    stopOnAlive.delete(m.characterId);
+  }
+}
+
+if (window.api && window.api.onEvent) {
+  window.api.onEvent(handle);
+} else {
+  // OBS-Browserquelle: Verbindung zum lokalen Server
+  (function connect() {
+    const ws = new WebSocket('ws://' + location.host);
+    ws.onmessage = e => { try { handle(JSON.parse(e.data)); } catch (_) {} };
+    ws.onclose = () => setTimeout(connect, 2000);
+  })();
+}
+</script>
+</body>
+</html>

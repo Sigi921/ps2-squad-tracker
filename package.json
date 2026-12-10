@@ -1,0 +1,100 @@
+{
+  "name": "ps2-squad-tracker",
+  "version": "4.10.3",
+  "description": "PlanetSide 2 – Toast-Benachrichtigungen, wenn getrackte Spieler als bestimmte Klasse sterben (Census API)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage tar.gz --x64 --publish never",
+    "release:win": "electron-builder --win nsis portable --x64 --publish always",
+    "release:linux": "electron-builder --linux AppImage tar.gz --x64 --publish always"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "electron-updater": "^6.3.9",
+    "tesseract.js": "^5.1.1",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "electron": "^29.4.6",
+    "electron-builder": "^24.13.3",
+    "pngjs": "^7.0.0"
+  },
+  "author": "Flo",
+  "build": {
+    "appId": "de.flo.ps2squadtracker",
+    "productName": "PS2 Squad Tracker",
+    "copyright": "Flo",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "package.json",
+      "!**/test/**"
+    ],
+    "asarUnpack": [
+      "node_modules/tesseract.js/**",
+      "node_modules/tesseract.js-core/**",
+      "node_modules/@tesseract.js-data/**"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "PS2-Squad-Tracker-${version}-portable.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Game",
+      "maintainer": "Flo",
+      "artifactName": "PS2-Squad-Tracker-${version}.${ext}",
+      "synopsis": "PlanetSide 2 Squad Tracker"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Sigi921",
+        "repo": "ps2-squad-tracker",
+        "releaseType": "release"
+      }
+    ],
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "PS2-Squad-Tracker-Setup-${version}.exe",
+      "shortcutName": "PS2 Squad Tracker"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sigi921/ps2-squad-tracker.git"
+  },
+  "homepage": "https://github.com/Sigi921/ps2-squad-tracker",
+  "license": "UNLICENSED"
+}

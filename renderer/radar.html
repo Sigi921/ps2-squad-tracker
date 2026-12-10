@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="UTF-8"><title>Squad-Radar</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; font: 700 13px "Segoe UI", Arial, sans-serif; color: #fff; user-select: none; }
+  #panel { position: fixed; inset: 0; box-sizing: border-box; border: 1px solid transparent; border-radius: 6px; }
+  #panel.moving { cursor: move; border-color: #ffb020; background: rgba(26, 18, 4, .55); }
+  .r { position: absolute; left: 6px; right: 4px; height: 20px; display: flex; align-items: center; gap: 6px; white-space: nowrap; text-shadow: 0 0 3px #000, 0 0 3px #000, 1px 1px 2px #000; }
+  .arrow { width: 20px; height: 20px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .arrow svg { width: 18px; height: 18px; filter: drop-shadow(0 0 2px #000); }
+  .d { font-variant-numeric: tabular-nums; }
+  .r.live .arrow svg { fill: #4ed6e8; stroke: #04121c; }
+  .r.folge .arrow svg { fill: none; stroke: #4ed6e8; stroke-width: 2; }
+  .r.last { opacity: .6; } .r.last .arrow svg { fill: #ffb020; stroke: #04121c; }
+  .r.norel .arrow svg { fill: #9aa7b4; stroke: #04121c; }
+  .r.none { opacity: .4; }
+  .near { color: #3ecf8e; }
+  .hd { position: absolute; right: 5px; top: 2px; font-size: 10px; font-weight: 600; color: #8fa3b8; text-shadow: 0 0 3px #000; }
+  .hd.bad { color: #ffb020; }
+  .hint { position: absolute; left: 30px; top: 4px; font-size: 11px; color: #ffb020; text-shadow: 0 0 3px #000; }
+  #lock { position: fixed; left: 7px; top: 6px; width: 20px; height: 18px; padding: 0; font-size: 12px; line-height: 16px; border-radius: 4px; border: 1px solid rgba(78, 214, 232, .6); background: rgba(6, 16, 26, .9); color: #4ed6e8; cursor: pointer; z-index: 5; }
+  #lock:hover { background: #12384a; }
+  #lock.open { border-color: #ffb020; background: #2a1d04; color: #ffb020; }
+</style></head>
+<body><div id="panel"></div><button id="lock" type="button" title="Gesperrt – klicken zum Entsperren und Verschieben">🔒</button>
+<script src="radar.js"></script>
+<script>Radar.init({ api: window.api, root: document.getElementById('panel') });</script>
+</body>
+</html>

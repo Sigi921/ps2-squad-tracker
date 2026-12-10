@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+# lokale Einstellungen und Aufnahmen gehören nicht ins Repository
+config.json
+sessions.json
+*.zip

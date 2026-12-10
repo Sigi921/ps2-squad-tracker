@@ -1,0 +1,61 @@
+:root {
+  --bg: #0e1118; --card: #161b26; --card2: #1c2332; --line: #2a3347;
+  --text: #e6eaf2; --muted: #8b95ab; --accent: #4da3ff; --ok: #3ecf8e; --bad: #ff5d5d; --warn: #ffb020;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 14px 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column; }
+button { background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; font: inherit; }
+button:hover { border-color: var(--accent); }
+button.on { border-color: var(--accent); background: rgba(77,163,255,.15); }
+button.warn { border-color: var(--bad); color: var(--bad); }
+a.plink { color: var(--accent); text-decoration: none; }
+a.plink:hover { text-decoration: underline; }
+
+.ses-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card); flex-wrap: wrap; }
+.ses-head h1 { margin: 0 6px 0 0; font-size: 15px; }
+.tabs { display: flex; gap: 6px; }
+.spacer { flex: 1; }
+.ses-main { flex: 1; overflow-y: auto; padding: 14px 16px; min-height: 0; }
+.ses-foot { padding: 6px 16px 10px; }
+
+.fac { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; display: inline-block; }
+.hint { color: var(--muted); font-size: 12px; margin: 8px 2px 0; line-height: 1.45; }
+.hint.err { color: var(--bad); }
+.tag { font-size: 11px; color: var(--muted); }
+.empty { color: var(--muted); font-size: 12px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 99px; background: var(--card2); border: 1px solid var(--line); font-size: 12px; }
+
+.ses-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.ses-card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; cursor: help; }
+.ses-val { font-size: 20px; font-weight: 700; }
+.ses-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-top: 2px; }
+.ses-scroll { overflow-x: auto; }
+.ses-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ses-table th, .ses-table td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ses-table th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; cursor: pointer; user-select: none; }
+.ses-table th.on { color: var(--accent); }
+.ses-table th.l, .ses-table td.l { text-align: left; }
+.ses-table tr.off td { opacity: .5; }
+.ses-table tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
+.ses-table tr.c4 td { color: var(--warn); }
+.ses-weap th { cursor: default; }
+.ses-h { margin: 16px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.ses-h:first-child { margin-top: 0; }
+.ses-who { font-size: 15px; margin: 0 0 8px; }
+.ses-box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.ses-box .ses-lbl { margin: 0 0 4px; }
+
+/* Einzeln: alle Zahlen links gebündelt, Log rechts, „Meist getötet“ ganz unten */
+.ses-one { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(420px, 6fr); gap: 18px; align-items: start; }
+.ses-one > div { min-width: 0; }
+.ses-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+@media (max-width: 900px) { .ses-one, .ses-two { grid-template-columns: 1fr; } }
+
+.ses-logbox { max-height: calc(100vh - 230px); min-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.ses-log td.hot { color: var(--bad); font-weight: 700; }
+.ses-log tr.log-k td:nth-child(2) { color: var(--ok); }
+.ses-log tr.log-d td:nth-child(2), .ses-log tr.log-s td:nth-child(2) { color: var(--bad); }
+.ses-log tr.log-t td:nth-child(2) { color: var(--warn); }
+.ses-log thead th { position: sticky; top: 0; background: var(--card); }

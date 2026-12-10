@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="UTF-8"><title>Crosshair</title>
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; } canvas { display: block; }</style></head>
+<body><canvas id="c"></canvas>
+<script src="crosshair.js"></script>
+<script>
+  (function () {
+    const cv = document.getElementById('c'), B = Crosshair.BOX, k = window.devicePixelRatio || 1;
+    cv.width = Math.round(B * k); cv.height = Math.round(B * k); cv.style.width = B + 'px'; cv.style.height = B + 'px';
+    function show(c) {
+      const x = cv.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+      x.setTransform(k, 0, 0, k, 0, 0);
+      Crosshair.draw(x, c, B / 2, B / 2);
+    }
+    window.api.on('crosshair', show);
+  })();
+</script>
+</body>
+</html>
